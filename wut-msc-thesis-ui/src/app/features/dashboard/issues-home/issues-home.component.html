@@ -1,0 +1,130 @@
+<div class="issues-container">
+  <div class="issues-header d-flex align-items-center justify-content-between gap-3 flex-wrap">
+    <div class="header-content">
+      <h3 class="page-title">Issues - {{ projectKey }}</h3>
+    </div>
+
+    <div class="d-flex flex-grow-1 justify-content-center px-3" style="min-width: 320px;">
+      <input
+        type="text"
+        class="form-control"
+        style="max-width: 760px; width: 100%;"
+        placeholder="Search issues by key, summary, description, assignee, reporter, status, priority..."
+        #searchInput
+        (input)="onSearchChange(searchInput.value)"
+      />
+    </div>
+
+    <div class="header-actions d-flex align-items-center gap-2 ms-auto flex-wrap">
+      <select class="form-select" style="width: 150px;" #priorityFilter (change)="onPriorityFilterChange(priorityFilter.value)">
+        <option value="">All Priorities</option>
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+      </select>
+      <button class="btn btn-secondary" (click)="goBack()"> Back to Projects</button>
+    </div>
+  </div>
+
+  <div class="mt-4"></div>
+
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-3">Loading issues...</p>
+  </div>
+
+  <div *ngIf="!isLoading && errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <strong>Error:</strong> {{ errorMessage }}
+    <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+  </div>
+
+  <div *ngIf="!isLoading && filteredIssues.length === 0 && issues.length === 0 && !errorMessage" class="empty-state">
+    <div class="empty-state-icon">🐛</div>
+    <h4>No Issues Found</h4>
+    <p>There are no issues or bugs for this project.</p>
+  </div>
+
+  <div *ngIf="!isLoading && filteredIssues.length === 0 && issues.length > 0 && !errorMessage" class="empty-state">
+    <div class="empty-state-icon">🔍</div>
+    <h4>No Results</h4>
+    <p>No issues match your filter criteria. Try adjusting your search.</p>
+  </div>
+
+  <div *ngIf="!isLoading && filteredIssues.length > 0" class="table-responsive">
+    <table class="table table-hover table-striped align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Bug ID</th>
+          <th>Title</th>
+          <th>Description</th>
+          <th>Priority</th>
+          <th>Assignee</th>
+          <th>Reporter</th>
+          <th>Dates</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let issue of filteredIssues">
+          <!-- Bug ID -->
+          <td>
+            <span class="badge bg-info">{{ issue.key }}</span>
+          </td>
+
+          <!-- Title -->
+          <td>
+            <strong>{{ issue.fields?.summary }}</strong>
+          </td>
+
+          <!-- Description -->
+          <td>
+            <small [title]="issue.fields?.description || 'No description'">
+              {{ getTruncatedDescription(issue.fields?.description, 6) }}
+            </small>
+          </td>
+
+          <!-- Priority -->
+          <td>
+            <span class="badge" [ngClass]="getPriorityClass(issue.fields?.priority?.name)">
+              {{ issue.fields?.priority?.name || 'N/A' }}
+            </span>
+          </td>
+
+          <!-- Assignee -->
+          <td>
+            <small>{{ issue.fields?.assignee?.displayName || 'Unassigned' }}</small>
+          </td>
+
+          <!-- Reporter -->
+          <td>
+            <small>{{ issue.fields?.reporter?.displayName || 'Unknown' }}</small>
+          </td>
+
+          <!-- Dates (Created, Updated, Due Date) -->
+          <td>
+            <div class="dates-info">
+              <small class="d-block"><strong>Created:</strong> {{ issue.fields?.created | slice:0:10 }}</small>
+              <small class="d-block"><strong>Updated:</strong> {{ issue.fields?.updated | slice:0:10 }}</small>
+              <small class="d-block" *ngIf="issue.fields?.duedate"><strong>Due:</strong> {{ issue.fields?.duedate }}</small>
+            </div>
+          </td>
+
+          <!-- Actions -->
+          <td>
+            <button class="btn btn-sm btn-primary" (click)="viewDetails(issue)" title="View Details">
+              View Details
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="!isLoading && filteredIssues.length > 0" class="results-count">Showing {{ filteredIssues.length }} of {{ issues.length }} issues</div>
+
+  <div class="back-button-container mt-4">
+    <button class="btn btn-secondary" (click)="goBack()"> Back to Projects</button>
+  </div>
+</div>

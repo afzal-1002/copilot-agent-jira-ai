@@ -1,0 +1,68 @@
+<div class="issue-detail-container">
+  <div class="detail-header d-flex align-items-center justify-content-between gap-3">
+    <!-- Left: Bug ID and Title -->
+    <div class="header-left">
+      <h1 class="header-title mb-0">Issue Overview</h1>
+      <p class="header-subtitle mb-0">{{ issue?.fields?.summary || issueKey }}</p>
+    </div>
+    
+    <!-- Right: Action Buttons + Back -->
+    <div class="header-right d-flex gap-2 align-items-center">
+      <a
+        class="btn btn-primary"
+        [routerLink]="['/mcp/issues', issueKey, 'analysis']"
+        [queryParams]="{ siteId: siteId, source: source, projectKey: projectKey }"
+        *ngIf="issue"
+      >
+        🧠 Get AI Analysis
+      </a>
+      <button
+        class="btn btn-success"
+        (click)="openCopilotWorkspace()"
+        [disabled]="!issueKey"
+        *ngIf="issue"
+        title="Open GitHub Copilot Workspace for AI-powered analysis and fixes"
+      >
+        🚀 GitHub Copilot Workspace
+      </button>
+      <button class="btn btn-secondary" (click)="goBack()">Back to Issues</button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-3">Loading issue details...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="!isLoading && errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <strong>Error:</strong> {{ errorMessage }}
+    <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+  </div>
+
+  <ng-container
+    *ngIf="!isLoading && issue && !errorMessage"
+  ></ng-container>
+
+  <!-- Use unified details layout for all issue types -->
+  <app-bug-details
+    *ngIf="!isLoading && issue && !errorMessage"
+    [bug]="issue"
+  ></app-bug-details>
+
+  <!-- Debug info if nothing shows -->
+  <div *ngIf="!isLoading && issue && !errorMessage" class="alert alert-info">
+    <strong>Debug Info:</strong><br>
+    Issue Type: {{ issue.fields.issuetype?.name }}<br>
+    Has Bug Component: {{ issue.fields.issuetype?.name === 'Bug' || issue.fields.issuetype?.name === 'bug' }}
+  </div>
+
+  <!-- Back Button -->
+  <div class="action-footer" *ngIf="!isLoading">
+    <!-- Footer content can be added here if needed -->
+  </div>
+
+</div>
